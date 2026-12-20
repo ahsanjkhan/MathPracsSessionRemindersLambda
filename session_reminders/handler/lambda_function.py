@@ -13,6 +13,7 @@ from twilio.rest import Client
 from twilio.base.exceptions import TwilioRestException
 
 METRICS_NAMESPACE = "MathPracs/SessionReminders"
+VALID_SESSION_NAME_SUFFIXES = ("", " Demo")
 cloudwatch_client = boto3.client('cloudwatch')
 
 
@@ -98,6 +99,9 @@ def lambda_handler(event: Dict[str, Union[str, int, float, bool, None]], context
                 continue
             
             student_name = match.group(1).strip()
+
+            if summary not in {f"{student_name} Tutoring{suffix}" for suffix in VALID_SESSION_NAME_SUFFIXES}:
+                continue
             
             # Get student from Students table
             try:
