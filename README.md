@@ -14,7 +14,7 @@ It scans the Sessions DynamoDB table for sessions starting within the next 5 hou
 
 For each upcoming session, it queries the Students DynamoDB table to get phone numbers with SMS enabled.
 
-Finally, it integrates with Twilio to send out the text message reminders and tracks sent messages in DynamoDB to prevent duplicates. Each parent reminder ends with "Need to make changes? Visit https://app.mathpracs.com to see your options." (`PORTAL_OPTIONS_NOTICE`), pointing parents to the parent portal's Manage button for cancelling (and later rescheduling).
+Finally, it integrates with Twilio to send out the text message reminders and tracks sent messages in DynamoDB to prevent duplicates. Each parent reminder ends with "Need to make changes? Visit https://app.mathpracs.com to see your options." (`PORTAL_OPTIONS_NOTICE`), pointing parents to the parent portal.
 
 ### What Are The Components
 
