@@ -14,6 +14,7 @@ from twilio.base.exceptions import TwilioRestException
 
 METRICS_NAMESPACE = "MathPracs/SessionReminders"
 VALID_SESSION_NAME_SUFFIXES = ("", " Demo")
+PORTAL_OPTIONS_NOTICE = "Need to make changes? Visit https://app.mathpracs.com to see your options."
 cloudwatch_client = boto3.client('cloudwatch')
 
 
@@ -181,7 +182,7 @@ def lambda_handler(event: Dict[str, Union[str, int, float, bool, None]], context
             # Format message
             start_pretty = start_dt.strftime('%I:%M %p').lstrip('0')
             end_pretty = end_dt.strftime('%I:%M %p').lstrip('0')
-            message_body = f"Hello, this is a reminder for {summary} with MathPracs today from {start_pretty} to {end_pretty} {start_dt.strftime('%Z')}.\n\nMeeting info: {doc_url}."
+            message_body = f"Hello, this is a reminder for {summary} with MathPracs today from {start_pretty} to {end_pretty} {start_dt.strftime('%Z')}.\n\nMeeting info: {doc_url}\n\n{PORTAL_OPTIONS_NOTICE}"
             
             # Send SMS to each phone number
             for phone in phones_to_send:
