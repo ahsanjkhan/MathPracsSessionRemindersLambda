@@ -62,6 +62,8 @@ def lambda_handler(event: Dict[str, Union[str, int, float, bool, None]], context
         discord_secret_response = discord_secrets_client.get_secret_value(SecretId=discord_secret_arn)
         discord_creds = json.loads(discord_secret_response['SecretString'])
         discord_bot_token = discord_creds['bot_token']
+
+        default_student_phone_numbers = get_default_student_phone_numbers(os.environ.get('DEFAULT_STUDENT_PHONE_NUMBERS_SSM_NAME'))
         
         # Get current time and 5-hour window
         now_utc = datetime.now(timezone.utc)
@@ -145,7 +147,7 @@ def lambda_handler(event: Dict[str, Union[str, int, float, bool, None]], context
             for phone_number, settings in phone_numbers_map.items():
                 if settings.get('sessionReminders') is True:
                     phone_numbers.append(phone_number)
-                    if phone_number != "18325745458" and phone_number != "18324174712": # Exclude default added numbers for metric purposes
+                    if phone_number not in default_student_phone_numbers:
                         external_phone_numbers.append(phone_number)
 
             if not external_phone_numbers:
@@ -336,6 +338,13 @@ def get_secrets(secrets_arn: str) -> Dict[str, str]:
     client = boto3.client('secretsmanager')
     response = client.get_secret_value(SecretId=secrets_arn)
     return json.loads(response['SecretString'])
+
+
+def get_default_student_phone_numbers(parameter_name: str) -> List[str]:
+    client = boto3.client('ssm')
+    response = client.get_parameter(Name=parameter_name)
+    return [phone_number.strip() for phone_number in response['Parameter']['Value'].split(',')]
+
 
 @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=10), retry=retry_if_exception(lambda e: isinstance(e, httpx.HTTPError)))
 def send_discord_message(discord_bot_token, discord_channel_id, message_body):
