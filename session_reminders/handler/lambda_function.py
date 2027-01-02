@@ -13,6 +13,7 @@ from twilio.rest import Client
 from twilio.base.exceptions import TwilioRestException
 
 METRICS_NAMESPACE = "MathPracs/SessionReminders"
+FAILURES_METRIC_NAME = "Failures"
 VALID_SESSION_NAME_SUFFIXES = ("", " Demo")
 PORTAL_OPTIONS_NOTICE = "Need to make changes? Visit https://app.mathpracs.com to see your options."
 cloudwatch_client = boto3.client('cloudwatch')
@@ -22,12 +23,20 @@ def emit_metric(metric_name: str, reason: str) -> None:
     try:
         cloudwatch_client.put_metric_data(
             Namespace=METRICS_NAMESPACE,
-            MetricData=[{
-                'MetricName': metric_name,
-                'Dimensions': [{'Name': 'Reason', 'Value': reason}],
-                'Value': 1,
-                'Unit': 'Count'
-            }]
+            MetricData=[
+                {
+                    'MetricName': metric_name,
+                    'Dimensions': [{'Name': 'Reason', 'Value': reason}],
+                    'Value': 1,
+                    'Unit': 'Count'
+                },
+                {
+                    'MetricName': FAILURES_METRIC_NAME,
+                    'Dimensions': [{'Name': 'FunctionName', 'Value': os.environ['AWS_LAMBDA_FUNCTION_NAME']}],
+                    'Value': 1,
+                    'Unit': 'Count'
+                }
+            ]
         )
     except Exception as e:
         print(f"Failed to emit metric {metric_name}/{reason}: {e}")
