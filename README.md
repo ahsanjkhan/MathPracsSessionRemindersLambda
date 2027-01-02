@@ -16,6 +16,8 @@ For each upcoming session, it queries the Students DynamoDB table to get phone n
 
 Finally, it integrates with Twilio to send out the text message reminders and tracks sent messages in DynamoDB to prevent duplicates. Each parent reminder ends with "Need to make changes? Visit https://app.mathpracs.com to see your options." (`PORTAL_OPTIONS_NOTICE`), pointing parents to the parent portal.
 
+When anything fails, the Lambda logs it and records a failure in CloudWatch, which sets off one alarm for the whole Lambda. The alarm notifier Lambda then posts to Discord with a link to the logs, where the exact reason is.
+
 ### What Are The Components
 
-AWS Lambda, AWS DynamoDB, AWS EventBridge Scheduler, AWS SecretsManager, AWS SSM Parameter Store, Twilio API.
+AWS Lambda, AWS DynamoDB, AWS EventBridge Scheduler, AWS SecretsManager, AWS SSM Parameter Store, AWS CloudWatch, Twilio API.
